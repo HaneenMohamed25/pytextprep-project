@@ -19,7 +19,7 @@ class Pipeline:
         processed_text = nlp_pipeline.transform("I don't like spam emails! Visit https://test.com right NOW.")
      """
      def __init__(self, steps:list[tuple[str, dict]])->None:
-          self.steps=steps
+          self.steps=steps.copy()
           self.validated_steps = []
           for step_name,param in self.steps:
               if not isinstance(param, dict):

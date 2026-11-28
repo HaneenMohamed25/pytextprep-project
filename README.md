@@ -7,7 +7,12 @@ spaCy,
 emoji.
 Instead, text-processing operations are implemented using Python's built-in features, regular expressions, Unicode handling, and the library's own resources and rules.This makes PyTextPrep lightweight and independent of external runtime packages.It offers two ways to work: call one cleaning function at a time, or describe a whole cleaning recipe once as a Pipeline and run it on any number of texts.
 
-# Installation
+PyTextPrep offers three ways to work:
+- Call one preprocessing function at a time.
+- Configure a Pipeline and run it on one or more texts.
+- Use the object-oriented TextCleaner interface to access registered steps as methods.
+
+# Install from GitHub
 
 Clone the repository:
 
@@ -15,7 +20,18 @@ Clone the repository:
 git clone https://github.com/HaneenMohamed25/pytextprep-project.git
 cd pytextprep-project
 ```
-No external runtime dependencies are required.
+Install in editable mode:
+
+```bash
+python -m pip install -e .
+```
+# Install using pip
+PyTextPrep is available on PyPI.
+Install it using pip:
+
+```bash
+pip install pytextprep-hm25
+```
 
 # Requirements:
 
@@ -38,14 +54,12 @@ Out: "not like spam email visit right"
 # pytextprep-project structure
 ```text
 pytextprep-project/
-│
 ├── pytextprep/
-│   │
 │   ├── __init__.py
+│   ├── cleaner.py
 │   ├── registry.py
 │   ├── pipeline.py
 │   ├── exceptions.py
-│   │
 │   ├── steps/
 │   │   ├── __init__.py
 │   │   ├── cleaning.py
@@ -56,16 +70,13 @@ pytextprep-project/
 │   │   ├── accents.py
 │   │   ├── normalize_arabic.py
 │   │   └── lemmatizer.py
-│   │
 │   ├── resources/
 │   │   ├── stopwords_en.txt
 │   │   └── contractions_en.tsv
-│   │
 │   └── examples/
 │       ├── example1_functional.py
 │       ├── example2_pipeline.py
 │       └── example3_arabic.py
-│
 ├── tests/
 │   ├── test_cleaning.py
 │   ├── test_tokenize.py
@@ -76,14 +87,16 @@ pytextprep-project/
 │   ├── test_normalize_arabic.py
 │   ├── test_lemmatizer.py
 │   ├── test_pipeline.py
+│   ├── test_cleaner.py
 │   ├── test_public_api.py
 │   └── test_integration.py
-│
+├── pyproject.toml
 ├── README.md
 ├── LICENSE
 └── .gitignore
 ```
 - `registry.py`: Registers and manages preprocessing steps.
+- `cleaner.py `: Provides an object-oriented interface to registered preprocessing steps.
 - `pipeline.py`: Validates and executes pipeline configurations.
 - `exceptions.py`: Defines custom library exceptions.
 - `steps/`: Contains individual text-processing functions.
@@ -144,7 +157,49 @@ Output:
 Raw:       I don't like spam emails! Visit https://test.com right NOW.
 Processed: not like spam email visit right
 ```
-### Example 3: Arabic Text
+
+### Batch Processing
+Use transform_batch() to apply the same pipeline to multiple strings:
+```bash
+from pytextprep import Pipeline
+
+pipeline = Pipeline([
+    ("lowercase", {}),
+    ("remove_urls", {}),
+])
+
+texts = ["HELLO PYTHON", "Visit https://google.com"]
+results = pipeline.transform_batch(texts)
+
+print(results)
+```
+
+### Example 3: TextCleaner API
+TextCleaner provides an object-oriented interface for accessing registered preprocessing steps as methods.
+```python
+from pytextprep import TextCleaner
+
+cleaner = TextCleaner()
+
+text = "HELLO PYTHON! Visit https://google.com"
+text = cleaner.remove_urls(text)
+text = cleaner.lowercase(text)
+
+print(text)
+```
+
+Output:
+```text
+hello python! visit
+```
+The constructor accepts a language argument:
+
+```python
+cleaner = TextCleaner(language="en")
+```
+The built-in stopword resource currently focuses on English.
+
+### Example 4: Arabic Text
 
 ```python
 from pytextprep import Pipeline
@@ -235,6 +290,12 @@ Output:
 | `transform(text)` | Applies all steps to one string. |
 | `transform_batch(texts)` | Applies the pipeline to a list of strings. |
 
+## TextCleaner API
+| Usage | Description |
+|---|---|
+| `TextCleaner(language="en")` | Creates a cleaner instance. |
+| `cleaner.step_name(text, **params)` | Calls a registered preprocessing step with its parameters. |
+
 ## Error Handling
 PyTextPrep provides custom exceptions for common pipeline configuration errors.
 
@@ -286,12 +347,18 @@ TypeError: expected str, got int
 ```
 ## Known Limitations
 
-- The built-in stopword and contraction resources focus on English.
-- Arabic normalization handles selected character variants and diacritics; it is not a complete Arabic linguistic normalization system.
-- Emoji detection and conversion cover common Unicode ranges but may not handle every complex multi-codepoint emoji sequence.
-- The lemmatizer supports the implemented English rules and exceptions; it is not a full linguistic lemmatization engine.
-- The Pipeline is designed for transformations that accept and return strings. Tokenization and N-gram functions that return collections are intended to be used directly as standalone functions.
-- Slang normalization depends on the entries available in the built-in slang dictionary.
+-The built-in stopword and contraction resources focus on English.
+
+-Arabic normalization handles selected character variants and diacritics; it is not a complete Arabic linguistic normalization system.
+
+-Emoji detection and conversion cover common Unicode ranges but may not handle every complex multi-codepoint emoji sequence.
+
+-The lemmatizer supports the implemented English rules and exceptions; it is not a full linguistic lemmatization engine.
+
+-The Pipeline is designed for transformations that accept and return strings. Tokenization and N-gram functions that return -collections are intended to be used directly as standalone functions.
+
+-Slang normalization depends on the entries available in the built-in slang dictionary.
+
 
 ## License
 
