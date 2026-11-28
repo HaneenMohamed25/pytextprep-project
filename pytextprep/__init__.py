@@ -30,5 +30,7 @@ from .steps.generate_ngrams import ngrams,char_ngrams
 from .steps.accents import remove_accents
 from .steps.normalize_arabic import normalize_arabic
 from .steps.lemmatizer import lemmatize
+from .cleaner import TextCleaner
+
  
 __version__ = "0.1.0"
