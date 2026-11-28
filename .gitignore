@@ -7,3 +7,9 @@ env/
 
 .vscode/
 .idea/
+
+*.egg-info/
+
+build/
+dist/
+

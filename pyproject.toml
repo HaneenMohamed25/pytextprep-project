@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pytextprep-hm25"
+version = "0.1.0"
+description = "A pure Python text preprocessing library"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["pytextprep*"]
+
+[tool.setuptools.package-data]
+pytextprep = ["resources/*.txt", "resources/*.tsv"]
